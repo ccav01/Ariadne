@@ -1,0 +1,69 @@
+# Ariadne HA Package
+# Install via HACS or copy to packages/
+
+input_boolean:
+  a1_mini_plate_clear:
+    name: "A1 Mini Plate Clear"
+    icon: mdi:printer-check
+    initial: false
+
+input_number:
+  a1_mini_plate_cycler_plates_remaining:
+    name: "PlateCycler Plates Remaining"
+    min: 0
+    max: 10
+    step: 1
+    initial: 4
+    unit_of_measurement: "plates"
+    icon: mdi:layers-outline
+
+sensor:
+  - platform: template
+    sensors:
+      a1_mini_ams_slot_1:
+        name: "AMS Slot 1"
+        friendly_name: "AMS Slot 1"
+        unit_of_measurement: "%"
+        icon: mdi:filament
+      a1_mini_ams_slot_2:
+        name: "AMS Slot 2"
+        friendly_name: "AMS Slot 2"
+        unit_of_measurement: "%"
+        icon: mdi:filament
+      a1_mini_plate_cycler_status:
+        name: "PlateCycler Status"
+        friendly_name: "PlateCycler Status"
+        icon: mdi:rotate-3d
+
+automation:
+  - alias: "A1 Mini Print Start Gate"
+    trigger:
+      - platform: state
+        entity_id: input_boolean.a1_mini_print_requested
+        to: "on"
+    condition:
+      - condition: state
+        entity_id: input_boolean.a1_mini_plate_clear
+        state: "on"
+    action:
+      - service: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.a1_mini_plate_clear
+      - service: notify.hecatons
+        data:
+          message: "Print starting — plate clear confirmed"
+
+  - alias: "A1 Mini Quiet Hours"
+    trigger:
+      - platform: time
+        at: "22:00:00"
+      - platform: time
+        at: "07:00:00"
+    condition:
+      - condition: state
+        entity_id: input_boolean.a1_mini_quiet_hours
+        state: "on"
+    action:
+      - service: notify.hecatons
+        data:
+          message: "Quiet hours active — non-critical alerts suppressed"

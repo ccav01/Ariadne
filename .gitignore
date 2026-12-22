@@ -1,0 +1,10 @@
+node_modules/
+*.log
+.env
+*.swp
+*.swo
+.DS_Store
+dist/
+coverage/
+*.3mf
+*.gcode.3mf
