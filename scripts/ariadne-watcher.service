@@ -1,0 +1,10 @@
+[Unit]
+Description=Ariadne Watcher — 3D print queue poller
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/Ariadne
+ExecStart=%h/Ariadne/scripts/ariadne-watcher.sh
+Nice=10
